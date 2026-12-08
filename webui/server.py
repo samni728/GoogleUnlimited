@@ -1555,7 +1555,8 @@ def make_handler(store):
             if not self._allowed_host():
                 return self._json(403, {"error": "invalid host"})
             uri = urlsplit(self.path)
-            if uri.path in ("/", "/index.html", "/app.js", "/style.css"):
+            if uri.path in ("/", "/index.html", "/app.js", "/style.css",
+                            "/source-workflow.js", "/source-workflow.css"):
                 name = "index.html" if uri.path == "/" else uri.path.lstrip("/")
                 types = {".html": "text/html; charset=utf-8",
                          ".js": "application/javascript; charset=utf-8",

@@ -1,0 +1,139 @@
+.gu-flow-panel {
+  background:#fff;
+  border:1px solid #e3eaf2;
+  border-radius:18px;
+  padding:22px 24px;
+  margin:0 0 24px;
+  box-shadow:0 6px 22px #1a2c3d06
+}
+.gu-flow-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  gap:12px;
+  flex-wrap:wrap
+}
+.gu-flow-head h2 {
+  font-size:23px;
+  letter-spacing:-.03em;
+  margin:0 0 5px
+}
+.gu-flow-head p {
+  font-size:13px;
+  margin:0;
+  color:#6c7b8c
+}
+.gu-flow-source {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:18px 0
+}
+.gu-flow-source select {
+  min-width:220px;
+  max-width:100%;
+  padding:10px 13px;
+  border-radius:9px;
+  border:1px solid #d9e2ef;
+  background:#fff
+}
+.gu-flow-source button {
+  padding:9px 13px;
+  border-radius:9px;
+  border:1px solid #d9e2ef;
+  background:#f8fafc;
+  font:inherit;
+  cursor:pointer
+}
+.gu-flow-source button:hover {
+  border-color:#1768aa
+}
+.gu-flow-progress {
+  color:#59748f;
+  font-size:13px
+}
+.gu-flow-stages {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px
+}
+.gu-flow-card {
+  min-width:0;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:15px;
+  border:1px solid #dfe6ef;
+  background:#f8fafc;
+  border-radius:12px;
+  cursor:pointer;
+  font:inherit;
+  color:#243649
+}
+.gu-flow-card:hover,.gu-flow-card:focus-visible {
+  border-color:#2b75af;
+  outline:2px solid #2b75af24;
+  outline-offset:1px
+}
+.gu-flow-heading {
+  display:flex;
+  align-items:center;
+  gap:9px
+}
+.gu-flow-heading strong {
+  font-size:15px
+}
+.gu-flow-index {
+  background:#e9eef4;
+  color:#617b94;
+  border-radius:50%;
+  width:25px;
+  height:25px;
+  display:grid;
+  place-items:center;
+  font-size:12px;
+  font-weight:700;
+  flex-shrink:0
+}
+.gu-flow-card.is-complete {
+  background:#f5faf7;
+  border-color:#c5e1d1
+}
+.gu-flow-card.is-complete .gu-flow-index {
+  background:#d7eee0;
+  color:#236f47
+}
+.gu-flow-state {
+  font-size:12px;
+  color:#315f91;
+  font-weight:600
+}
+.gu-flow-card small {
+  font-size:12px;
+  line-height:1.45;
+  color:#687c8f
+}
+.gu-flow-warning {
+  color:#a5402d;
+  font-size:13px
+}
+@media(max-width:850px) {
+  .gu-flow-stages {
+  grid-template-columns:repeat(2,minmax(0,1fr))
+}
+
+}
+@media(max-width:560px) {
+  .gu-flow-panel {
+  padding:15px
+}
+.gu-flow-stages {
+  grid-template-columns:1fr
+}
+.gu-flow-source select {
+  width:100%
+}
+
+}

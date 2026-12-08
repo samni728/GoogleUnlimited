@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>GoogleUnlimited · 本地备份控制台</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/source-workflow.css">
+  <script src="/source-workflow.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -16,6 +18,12 @@
     </aside>
     <section class="content" id="overview">
       <header class="topbar"><div><div class="eyebrow">GOOGLE PHOTOS · LOCAL DASHBOARD</div><h1>备份管理中心</h1><p>直接读取 Mac 和外接磁盘。无需映射到 Android 手机。</p></div><div class="top-status"><span class="live-dot"></span>本地服务已连接</div></header>
+      <section class="gu-flow-panel" id="gu-source-flow" aria-label="六步照片管理工作台">
+        <div class="gu-flow-head"><div><h2>六步照片管理工作台</h2><p>选择来源、扫描预览、核对相册和文件，再查看上传进度。点击步骤仅导航，不会自动执行任务。</p></div><span class="gu-flow-progress" id="gu-source-flow-progress">请先选择来源</span></div>
+        <div class="gu-flow-source"><select id="gu-source-flow-select" aria-label="选择照片来源"><option value="">请先添加新来源或选择已有来源</option></select><button id="gu-source-flow-add" type="button">添加照片来源</button><button id="gu-source-flow-refresh" type="button">刷新步骤</button></div>
+        <div id="gu-source-flow-stages" class="gu-flow-stages" aria-label="来源当前操作步骤"></div>
+        <p id="gu-source-flow-warning" class="gu-flow-warning" role="alert" hidden></p>
+      </section>
       <div id="notice" class="notice" role="status" hidden></div>
       <section class="stats" aria-label="任务状态">
         <div class="stat"><span>已发现媒体</span><strong id="stat-total">—</strong><small>本地任务数量</small></div>
