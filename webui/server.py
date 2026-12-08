@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from engine.verify_local_build import verify as verify_owned_engine
+from webui import review_thumbnail
 STATIC = Path(__file__).resolve().parent
 DEFAULT_STATE = STATIC / "state"
 MEDIA = frozenset(("jpg jpeg png heic heif webp gif bmp tiff tif avif dng raw cr2 cr3 nef arw orf rw2 pef srw raf mp4 mov mkv avi m4v 3gp 3g2 wmv webm mpg mpeg mts m2ts ts flv vob").split())
@@ -606,6 +607,59 @@ class Store:
         with self.connection() as con:
             rows = con.execute(query, params)
             return [dict(row) for row in rows]
+
+    def duplicate_review_groups(self, limit=30, offset=0):
+        """Read-only exact-hash groups of available, visible, pending files."""
+        limit = min(50, max(1, int(limit)))
+        offset = min(1000000, max(0, int(offset)))
+        scope = """FROM jobs j JOIN sources s ON s.id=j.source_id
+                   WHERE j.status='pending_review' AND j.file_available=1
+                     AND s.archived=0 AND s.ui_visibility='visible'
+                     AND length(j.digest)=64"""
+        grouped = ("SELECT j.digest,COUNT(*) n,MIN(j.bytes) bytes,"
+                   "COUNT(DISTINCT j.source_id) source_count " + scope +
+                   " GROUP BY j.digest HAVING COUNT(*)>1")
+        with self.connection() as con:
+            total = con.execute("SELECT COUNT(*) FROM ("+grouped+")").fetchone()[0]
+            rows = con.execute(grouped + " ORDER BY n DESC,j.digest LIMIT ? OFFSET ?",
+                               (limit,offset)).fetchall()
+        return {"groups":[dict(x) for x in rows],"total":total,"limit":limit,"offset":offset,
+                "read_only":True}
+
+    def duplicate_review_members(self,digest,limit=50,offset=0):
+        if not isinstance(digest,str) or not re.fullmatch(r"[0-9a-f]{64}",digest):
+            raise UserError("无效内容指纹")
+        limit=min(100,max(1,int(limit)))
+        offset=min(1000000,max(0,int(offset)))
+        scope="""FROM jobs j JOIN sources s ON s.id=j.source_id
+                 WHERE j.digest=? AND j.status='pending_review'
+                   AND j.file_available=1 AND s.archived=0
+                   AND s.ui_visibility='visible'"""
+        with self.connection() as con:
+            total=con.execute("SELECT COUNT(*) "+scope,(digest,)).fetchone()[0]
+            rows=con.execute("""SELECT j.id,j.name,j.path,j.bytes,j.source_id,
+                         j.media_kind,s.album_name """+scope+
+                         " ORDER BY j.source_id,j.id LIMIT ? OFFSET ?",
+                         (digest,limit,offset)).fetchall()
+        return {"members":[dict(x) for x in rows],"total":total,"limit":limit,
+                "offset":offset,"read_only":True}
+
+    def duplicate_review_thumbnail(self, job_id):
+        if type(job_id) is not int or job_id<=0:
+            raise UserError("无效照片编号")
+        with self.connection() as con:
+            row=con.execute("""SELECT j.path,s.path source_path,s.kind
+                FROM jobs j JOIN sources s ON s.id=j.source_id
+                WHERE j.id=? AND j.status='pending_review' AND j.file_available=1
+                AND j.media_kind='image' AND s.archived=0
+                AND s.ui_visibility='visible'""",(job_id,)).fetchone()
+        if not row:
+            raise UserError("此照片不允许预览")
+        try:
+            return review_thumbnail.create_thumbnail(row["path"],row["source_path"],
+                                                       source_kind=row["kind"])
+        except review_thumbnail.PreviewUnavailable as exc:
+            raise UserError("此照片格式或路径无法预览") from exc
 
     def folders(self, source_id):
         with self.connection() as con:
@@ -1555,7 +1609,8 @@ def make_handler(store):
             if not self._allowed_host():
                 return self._json(403, {"error": "invalid host"})
             uri = urlsplit(self.path)
-            if uri.path in ("/", "/index.html", "/app.js", "/style.css"):
+            if uri.path in ("/", "/index.html", "/app.js", "/style.css",
+                            "/review.html", "/review.js", "/review.css"):
                 name = "index.html" if uri.path == "/" else uri.path.lstrip("/")
                 types = {".html": "text/html; charset=utf-8",
                          ".js": "application/javascript; charset=utf-8",
@@ -1576,6 +1631,25 @@ def make_handler(store):
                     return self._json(200, {"candidate":store.preview_test_image(int(q["source_id"][0]))})
                 except (UserError,ValueError,KeyError,IndexError) as exc:
                     return self._json(400, {"error":str(exc)})
+            if uri.path == "/api/duplicate-review/thumbnail":
+                try:
+                    job_id=int(parse_qs(uri.query)["job_id"][0])
+                    return self._send(200,store.duplicate_review_thumbnail(job_id),
+                                      mime="image/jpeg")
+                except (UserError,ValueError,TypeError,KeyError,IndexError):
+                    return self._json(404,{"error":"照片不可预览"})
+            if uri.path in ("/api/duplicate-review/groups",
+                            "/api/duplicate-review/members"):
+                try:
+                    q=parse_qs(uri.query)
+                    limit=int(q.get("limit",[30])[0])
+                    offset=int(q.get("offset",[0])[0])
+                    result=(store.duplicate_review_groups(limit,offset)
+                        if uri.path.endswith("/groups") else
+                        store.duplicate_review_members(q.get("digest",[""])[0],limit,offset))
+                    return self._json(200,result)
+                except (UserError,ValueError,TypeError,OverflowError):
+                    return self._json(400,{"error":"无效的重复分组查询"})
             if uri.path == "/api/jobs":
                 try:
                     q = parse_qs(uri.query)

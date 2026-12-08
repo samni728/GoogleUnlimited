@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>照片可视审核 · GoogleUnlimited</title>
+<link rel="stylesheet" href="/review.css">
+<script src="/review.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="/" class="back">← 返回管理中心</a><span class="local">LOCAL ONLY · 只读审核</span></header>
+<main class="shell">
+ <div class="hero"><span class="eyebrow">GOOGLEUNLIMITED · PHOTO REVIEW</span><h1>看清重复，再做选择。</h1><p>根据 SHA-256 内容指纹呈现待审核的相同文件。可预览并在本页标记拟保留版本，但不会修改上传队列、删除照片或保存审核决策。</p></div>
+ <section class="metrics"><div><strong id="group-count">—</strong><span>重复内容组</span></div><div><strong id="selected-count">0</strong><span>本页拟保留组</span></div><div><strong id="file-count">—</strong><span>当前页重复文件</span></div></section>
+ <div class="toolbar"><label>查看分组 <select id="filter"><option value="all">全部重复组</option><option value="chosen">已选择代表</option><option value="pending">尚未选择</option></select></label><button id="reload" type="button">重新读取</button><small>选择仅在当前页面内暂存，刷新后清空；不改变任何文件状态。</small></div>
+ <p id="message" role="status" aria-live="polite">读取中…</p>
+ <section id="groups" class="groups" aria-label="重复文件分组"></section>
+ <nav class="pager"><button id="prev" type="button">上一页</button><span id="page">—</span><button id="next" type="button">下一页</button></nav>
+</main>
+<dialog id="lightbox" aria-label="放大查看照片"><button id="close" type="button" class="close">关闭 ×</button><img id="large" alt="当前选择的照片大图预览"><p id="lightbox-note">本机压缩预览，不修改原始图片。</p></dialog>
+</body>
+</html>
